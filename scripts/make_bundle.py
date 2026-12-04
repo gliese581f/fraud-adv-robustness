@@ -10,7 +10,7 @@ dataset and part, each under its source's terms, with Croissant metadata.
 
 Archives unpack into the repository root (data/processed/<dataset>/..., runs/<dataset>/...). Left out: stale
 copies (archive_*, backup_*, *_v1 files), checkpoints and partial files, markers and logs. Nothing here uploads:
-the bundle goes public only after the release clearance (DATA.md).
+the bundle goes public only after the author's review (DATA.md).
 """
 from __future__ import annotations
 
