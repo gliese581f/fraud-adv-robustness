@@ -3,7 +3,7 @@
 The study uses six public fraud datasets. This file records where each raw file actually came from, what each
 source says about its license, how the files become the study's arrays, and what the release ships. The license
 column is what the source states. Rows marked *to confirm* could not be read from our machines (Kaggle pages
-need a login) and must be checked in the release clearance.
+need a login) and must be checked before the data release.
 
 ## Sources as used
 
@@ -56,7 +56,7 @@ on 2026-11-14 by rebuilding from the raw files and comparing the sha256 of every
   - writes every output file back as the study saved it.
 
   Models, scores and CSV results hold no source values and ship as for the other datasets; whether models
-  trained on competition data may ship is part of the clearance.
+  trained on competition data may ship is checked before the data release.
 
-Everything goes public only after the author's employer clears the release. The DOI bundle (data, models,
-attack outputs, with Croissant metadata) is prepared but not uploaded.
+The data release goes public only after the author's review. The DOI bundle (data, models, attack outputs,
+with Croissant metadata) is prepared but not uploaded.
