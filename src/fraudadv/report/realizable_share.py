@@ -1,4 +1,4 @@
-"""Share of the study's adversarial examples that no real transaction could produce (Table S-XIII, the consistent-attacker appendix).
+"""Share of the study's adversarial examples that no real transaction could produce (Table S-XX, the consistent-attacker appendix).
 
 For each dataset it applies the realizability check (fraudadv.attacks.realizable.violations_all: the hand-written
 rules plus the structural zeros learned from the training data) to

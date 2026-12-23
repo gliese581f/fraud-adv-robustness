@@ -9,7 +9,7 @@ at least as good on both axes and better on one.
 
 Inputs: the summary CSVs of fraudadv.report.make_report (table7_defenses_by_dataset.csv, table1_clean.csv,
 table6_worstcase_ci.csv) and optional extra points (pareto_extra*.csv: the LoRA / zero-shot foundation models
-of fraudadv.report.fm_adapt). make_report.main calls main() once those CSVs exist.
+of fraudadv.report.fmadapt_all). make_report.main calls main() once those CSVs exist.
 
 usage: python -m fraudadv.report.pareto [--extra runs/<ds>/attacks/pareto_extra.csv ...]
 writes reports/fig_pareto.{png,pdf} (Figure S7) and reports/table16_pareto.csv

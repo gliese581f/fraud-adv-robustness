@@ -22,7 +22,7 @@ hsj_starts_per_example<tag>.npz: under "<family>|<mode>" the minimal L-inf pertu
 in the sample. Both are saved after every (model, threat model) and the run resumes from them. With --tag, a second
 process on the same dataset writes its own files.
 
-Result: Table S-XLII (supplement, five-start HopSkipJump).
+Result: Table S-LX (supplement, five-start HopSkipJump).
 
 usage: python -m fraudadv.attacks.hsj_starts <dataset> fam1,fam2,... [n_starts] [--tag _x]
                                              [--modes unconstrained,constrained]
@@ -118,7 +118,7 @@ def main(dataset, families, n_starts=N_STARTS, tag="", modes=("unconstrained", "
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="HopSkipJump from several seeded starts (Table S-XLII).")
+    ap = argparse.ArgumentParser(description="HopSkipJump from several seeded starts (Table S-LX).")
     ap.add_argument("dataset")
     ap.add_argument("families", help="comma-separated model families")
     ap.add_argument("n_starts", nargs="?", type=int, default=N_STARTS, help="number of seeded starts")

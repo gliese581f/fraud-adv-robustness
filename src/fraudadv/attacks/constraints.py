@@ -16,7 +16,7 @@ mode="consistent"     as constrained, then repaired so the row is one a real tra
                       (fraudadv.attacks.consistent). Same features and budget, so the consistent set lies inside the
                       constrained one.
 mode="continuous"     every feature may move anywhere in its training range (plain feature-space L-inf); used only to
-                      check AATS against the exact MILP, which is exact in this case (Table S-XXIII).
+                      check AATS against the exact MILP, which is exact in this case (Table S-XXX).
 
 snap="legacy32" reproduces the study's first attack grid (compared with the final one in the rerun appendix), which snapped only
 features with at most 32 distinct values.

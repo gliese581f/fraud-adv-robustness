@@ -39,11 +39,11 @@ Outputs, per model (resumable: models already in the CSV are skipped):
                                                         mean_logit_drop, injected_flagged
   runs/<dataset>/attacks/history_per_example<tag>.npz   per fraud of the sample: "<family>|detected",
                                                         "<family>|<variant>|<k>" = evaded, and "S", so results can be
-                                                        split by group afterwards (Table S-XLIII)
+                                                        split by group afterwards (Table S-LXI)
 
-Results: Table S-XII (supplement), the foundation-model rows of Table V, Table S-XLIII and the history-injection
+Results: Table S-XIX (supplement), the foundation-model rows of Table S-XXXV, Table S-LXI and the history-injection
 numbers of section VI-E. attacks/history_consistent.py reuses Injector, timeline, fm_logits and the constants for
-the consistent attacker (Table S-XIX).
+the consistent attacker (Table S-XXVI).
 
 usage: python -m fraudadv.attacks.history <dataset> fam1,fam2,... [--tag _x] [--n-frauds 0]
 """
@@ -346,7 +346,7 @@ def run(dataset, families, tag="", n_frauds=0):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="History injection (Table S-XII).")
+    ap = argparse.ArgumentParser(description="History injection (Table S-XIX).")
     ap.add_argument("dataset")
     ap.add_argument("families", help="comma-separated model families")
     ap.add_argument("--tag", default="", help="suffix of the output files (a rerun that must not touch history.csv)")

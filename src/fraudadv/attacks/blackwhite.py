@@ -23,10 +23,10 @@ Gradients come from model.grad (torch or TensorFlow), scores from model.logit. `
 context the history-aware models need (node ids for graph and foundation models); it is sliced with the rows.
 
 Used by the attack grid (run_attacks.py), so by every attack-success result: Table III, Table IV,
-Table S-XI, Tables S-V to S-X, Table V, Table S-XXIV, Figure S1, Figure S2; by the transfer results
-(Figure 1, Figure S3); by the ranking metrics (Table S-XXX, Table S-XXXI), the budget check
-(Table S-XXI), the five-start HopSkipJump (Table S-XLII) and the certification (Table S-XXII); and by the
-defenses (Table VII) and the ablations (Table VI).
+Table S-XVIII, Tables S-VI to S-XVII, Table S-XXXV, Table S-XXXI, Figure S1, Figure S2; by the transfer results
+(Figure 1, Figure S3); by the ranking metrics (Table S-XLVII, Table S-XLVIII), the budget check
+(Table S-XXVIII), the five-start HopSkipJump (Table S-LX) and the certification (Table S-XXIX); and by the
+defenses (Table VI) and the ablations (Table V).
 """
 from __future__ import annotations
 

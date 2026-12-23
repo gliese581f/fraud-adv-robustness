@@ -4,10 +4,10 @@
   reports/fig_causal_effects.{pdf,png}   forest plot of the pooled interventional effects (Figure S13)
   reports/fig_causal_dose.{pdf,png}      depth dose-response per dataset (Figure S14), data in
                                          reports/causal/dose_response.csv
-  reports/causal/variants_clean.csv      clean performance of every variant, distillation fidelity (Table S-XXXIV)
+  reports/causal/variants_clean.csv      clean performance of every variant, distillation fidelity (Table S-LII)
   reports/causal/factorial_effects.csv   effects derived from the factorial model
-The pooled effects of Table VI and Table S-XXXV are the rows of reports/causal/contrasts.csv with dataset
-"pooled"; the factorial model of Table S-XXXVI is reports/causal/factorial_lpm.csv (both written by analyze).
+The pooled effects of Table V and Table S-LIII are the rows of reports/causal/contrasts.csv with dataset
+"pooled"; the factorial model of Table S-LIV is reports/causal/factorial_lpm.csv (both written by analyze).
 """
 from __future__ import annotations
 
@@ -141,7 +141,7 @@ def fig_dose(T):
 def variants_clean(K):
     """Clean AUC and recall at 1% FPR of every ablation variant per dataset (mean of the seeds), and for the
     distilled variants the Spearman correlation of the student's and the teacher's test scores (fidelity):
-    reports/causal/variants_clean.csv (Table S-XXXIV)."""
+    reports/causal/variants_clean.csv (Table S-LII)."""
     agg = dict(auc=("auc", "mean"), recall=("recall@1%fpr", "mean"))
     if "fid_spearman" in K:
         agg["fidelity_spearman"] = ("fid_spearman", "mean")

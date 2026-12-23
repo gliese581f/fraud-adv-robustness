@@ -32,8 +32,8 @@ Commands
   python scripts/analysis/ivis_variants.py report   [datasets]      worst_case.csv, paired.csv, clean.csv
   default datasets: sparkov, tabformer, baf, ieee_cis
 
-Results: Table S-XXV is runs_ivisvar/report/clean.csv and worst_case.csv, Table S-XXVI is paired.csv with the Holm
-correction of scripts/analysis/ivis_variants_paired.py (paired_holm.csv), Table S-XXVII is geometry.csv.
+Results: Table S-XXXII is runs_ivisvar/report/clean.csv and worst_case.csv, Table S-XXXIII is paired.csv with the Holm
+correction of scripts/analysis/ivis_variants_paired.py (paired_holm.csv), Table S-XXXIV is geometry.csv.
 """
 from __future__ import annotations
 
@@ -304,7 +304,7 @@ def diag(datasets):
                                 local stretch at frauds relative to the encoder's typical scaling
       shortcut                  median over frauds of (embedding gap / sigma) / feature-space gap: the first-order
                                 input step that closes the embedding gap, as a share of the real feature-space gap
-    Writes runs_ivisvar/report/geometry.csv (Table S-XXVII).
+    Writes runs_ivisvar/report/geometry.csv (Table S-XXXIV).
     """
     import pandas as pd
     import torch
@@ -453,7 +453,7 @@ def clean_rows(d):
 def report(datasets):
     """Worst-case ASR at every budget per model and setting, with the study's neural and graph models on the same
     fraud sample, paired McNemar against the study's MLP and ivis on frauds both detect, and clean metrics.
-    Writes runs_ivisvar/report/worst_case.csv, paired.csv, clean.csv (Tables S-XXV and S-XXVI)."""
+    Writes runs_ivisvar/report/worst_case.csv, paired.csv, clean.csv (Tables S-XXXII and S-XXXIII)."""
     import pandas as pd
 
     rows, pairs, clean = [], [], []

@@ -30,8 +30,8 @@ Outputs (in runs_consistent/<dataset>/attacks/ instead for the consistent attack
                                                  recomputed without repeating the attacks
 Both files are saved after every (model, threat model, eps), and a rerun skips the cells already in the CSV.
 
-Results: Table S-XXX and Table S-XXXI (supplement), the ranking-metric numbers of section VI-K, and
-Table S-XVIII for the consistent attacker (--modes consistent --eps 0.25: the paper reports it at eps 0.25 only).
+Results: Table S-XLVII and Table S-XLVIII (supplement), the ranking-metric numbers of section VI-K, and
+Table S-XXV for the consistent attacker (--modes consistent --eps 0.25: the paper reports it at eps 0.25 only).
 
 usage: python -m fraudadv.attacks.robust_auc <dataset> fam1,fam2,... [--tag _fm] [--modes unconstrained,constrained]
                                          [--eps 0.1,0.25,0.5]
@@ -157,7 +157,7 @@ def _milp_lowest_logits(m, M, cons, X0, l0, e):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="Ranking metrics under a score-minimising attacker (Table S-XXX).")
+    ap = argparse.ArgumentParser(description="Ranking metrics under a score-minimising attacker (Table S-XLVII).")
     ap.add_argument("dataset")
     ap.add_argument("families", help="comma-separated model families")
     ap.add_argument("--tag", default="", help="suffix of the output files")

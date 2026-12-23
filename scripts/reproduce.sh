@@ -16,7 +16,9 @@
 #                                                                                       -> runs_consistent/<dataset>/
 #               extras      explanations, foundation models without the encoding, controlled ablations,
 #                           attack views                                                -> runs/<dataset>/
-# Then `bash scripts/make_results.sh` turns the saved results into the result tables (CSV) and figures.
+# Then `bash scripts/foundation_variants.sh <dataset>` runs the LoRA-tuned and zero-shot Chronos-2 / TimesFM and the
+# Chronos-2 batch study, `bash scripts/tabular_fm.sh <dataset>` the tabular foundation models (TabICLv2,
+# TabPFN-3.5), and `bash scripts/make_results.sh` turns the saved results into the result tables (CSV) and figures.
 #
 # Every step skips work whose outputs exist and resumes from checkpoints, so the command can be rerun after an
 # interruption. The paper's runs split these same steps across machines (version 1 of this folder,
@@ -42,9 +44,12 @@ py() { python3 -m "$@"; }
 
 # ---- what runs on this dataset
 TAB=xgboost,catboost,mlp,ft_transformer,ivis                  # tabular families (every dataset)
+FMS=chronos2,timesfm                                           # frozen foundation models + MLP head (every dataset)
 case $d in
-  ulb|baf) CTX=""; FMS="" ;;                                  # no card/account sequences: no graph or foundation models
-  sparkov|tabformer|ieee_cis|paysim) CTX=hgnn,hgt; FMS=chronos2,timesfm ;;
+  # no entity id: no graph models; the foundation models read one pooled history (the earlier transactions of the
+  # whole stream on ULB; almost none on BAF, whose time is the month), as IEEE-CIS rows without a client id do
+  ulb|baf) CTX="" ;;
+  sparkov|tabformer|ieee_cis|paysim) CTX=hgnn,hgt ;;
   *) echo "unknown dataset $d"; exit 2 ;;
 esac
 ALL=$TAB${CTX:+,$CTX}
@@ -60,17 +65,15 @@ CAUSAL_VARIANTS=xgb,xgb_d2,xgb_d6,xgb_d10,xgb_mono,xgb_from_mlp,mlp,mlp_l1,mlp_l
 
 if has data; then
   step "prepare features from data/raw/$d"
-  [ -f "$FRAUDADV_PROC/$d/arrays.npz" ] || py fraudadv.data.prepare $d ${CTX:+--context}
+  [ -f "$FRAUDADV_PROC/$d/arrays.npz" ] || py fraudadv.data.prepare $d --context
 fi
 
 if has models; then
   if [ "$MODELS" = train ]; then
     step "tune and train tabular families"
     py fraudadv.hpo.train_all $d --families $TAB
-    if [ -n "$CTX" ]; then
-      step "tune and train graph and foundation models"
-      py fraudadv.hpo.train_context $d --families $CTX,$FMS
-    fi
+    step "tune and train graph and foundation models"
+    py fraudadv.hpo.train_context $d --families ${CTX:+$CTX,}$FMS
   else
     for f in ${ALL//,/ } ${FMS//,/ }; do
       [ -f "$FRAUDADV_RUNS/$d/$f/seed0.pkl" ] || [ -d "$FRAUDADV_RUNS/$d/$f/seed0" ] || {
@@ -138,8 +141,9 @@ fi
 if has extras; then
   step "explanations: SHAP and Integrated Gradients"
   py fraudadv.explain.shap_values $d
-  py fraudadv.explain.attributions $d $ALL${FMS:+,$FMS}
-  if [ -n "$FMS" ]; then
+  # the foundation models were explained, and ablated, on the four datasets with entity histories only
+  py fraudadv.explain.attributions $d $ALL${CTX:+,$FMS}
+  if [ -n "$CTX" ]; then
     step "foundation models: the same head trained without the encoding"
     py fraudadv.hpo.fm_ablation $d $FMS
   fi

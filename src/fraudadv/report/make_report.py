@@ -5,32 +5,39 @@ attacks/results*.csv and per_example*.npz, transfer, thickness, certification, r
 defense and explanation outputs). Every output goes to reports/. fraudadv.report.tables and
 fraudadv.report.consistent_tables add the result tables that need more than these CSVs (reports/tables/).
 
-Outputs (function, then the results that use it; see RESULTS.md):
-  table1_clean.{csv,md}              table_clean            Table S-IV, clean-performance numbers, Pareto figure
-  table2_robust.{csv,md},            table_robust           Tables IV and S-XI (mean over datasets)
+Outputs (function, then the results that use it; see RESULTS.md). These cover the nine study families; where the
+paper's table or figure also shows the detectors added later (LoRA / zero-shot Chronos-2 and TimesFM, TabICLv2,
+TabPFN-3.5), fraudadv.report.all_detectors or supp_all writes it from these runs and the others (marked "all:").
+  table1_clean.{csv,md}              table_clean            clean-performance numbers, Pareto figure
+                                                            (all: Table S-IV, clean_all.csv)
+  table2_robust.{csv,md},            table_robust           means over datasets (all: Tables IV and S-XVIII,
+                                                            survey_all.csv, survey_full_all.csv)
     table2b_robust_<dataset>.md
   table3_attacks.md                  table_attacks          reports only
-  fig_transfer_<mode>.{png,pdf}      fig_transfer           Figure 1 (constrained), Figure S3 (unconstrained);
-                                                            report/consistent_tables.py reuses it for Figure S4
-  fig_robust_curves_<mode>.{png,pdf} fig_curves             Figure S1 (constrained), Figure S2 (unconstrained)
-  table4_thickness*.csv,             thickness_analysis     Table S-XXIV, Figure S5, RQ3 numbers in the text
+  fig_transfer_<mode>.{png,pdf}      fig_transfer           transfer between the nine families; consistent_tables
+                                                            reuses it for K (all: Figures 1, S3, S4, fig_transfer_all*)
+  fig_robust_curves_<mode>.{png,pdf} fig_curves             ASR against eps (all: Figures S1, S2,
+                                                            fig_robust_curves_all_*)
+  table4_thickness*.csv,             thickness_analysis     Table S-XXXI, Figure S5, RQ3 numbers in the text
     fig_thickness_vs_asr.{png,pdf}
-  table5_explain.md,                 explain_tables,        Table S-XXXII, RQ4 numbers in the text
+  table5_explain.md,                 explain_tables,        Table S-L, RQ4 numbers in the text
     table5_explain_*.csv             explain_summary
-  table6_*.csv                       stats_tables           Table S-XXXVIII, Table S-XXXIX, McNemar pairs in the text, Figure S7
-  table7_defenses*.{csv,md},         defense_tables,        Table VII, Figure S6, Figure S7
+  table6_*.csv                       stats_tables           Table S-LVI, Table S-LVII, McNemar pairs in the text, Figure S7
+  table7_defenses*.{csv,md},         defense_tables,        Table S-XLV (table7_defenses_by_dataset.csv), Figure S6,
+                                                            Figure S7 (all: Table VI, defenses_all.csv)
     table7_defense_tradeoff.csv,     fig_defense_tradeoff
     fig_defense_tradeoff.{png,pdf}
   fig_pareto.{png,pdf},              pareto_figure          Figure S7 (drawn by fraudadv.report.pareto)
     table16_pareto.csv
-  table8_aats_vs_milp.{csv,md}       certify_table          Table S-XXII, Table S-XXIII
-  table9_robust_auc.{csv,md}         robust_auc_table       Table S-XXX, Table S-XXXI
-  table10_history.{csv,md}           history_table          Table S-XII
-  table11_halves.csv                 halves_table           Table S-XL
-  table12_groups.csv                 groups_table           Table S-XLIII, history-injection numbers in the text
+  table8_aats_vs_milp.{csv,md}       certify_table          Table S-XXIX, Table S-XXX
+  table9_robust_auc.{csv,md}         robust_auc_table       ranking metrics under attack (all: Tables S-XLVII to
+                                                            S-XLIX, robustauc_all.csv, robustaucfull_all.csv)
+  table10_history.{csv,md}           history_table          history injection (all: Table S-XIX, history_all.csv)
+  table11_halves.csv                 halves_table           Table S-LVIII
+  table12_groups.csv                 groups_table           Table S-LXI, history-injection numbers in the text
   table13_rerun_agreement.csv        rerun_table            reports only
-  table14_rerun_by_attack*.csv       rerun_attack_table     Table S-XLI
-  table15_hsj_starts.csv             hsj_starts_table       Table S-XLII
+  table14_rerun_by_attack*.csv       rerun_attack_table     Table S-LIX
+  table15_hsj_starts.csv             hsj_starts_table       Table S-LX
 
 The module-level names (DS, FAM, RUNS, REP, the colours, style_of, _style, load_attacks, fig_transfer, ...) are
 shared by the other report modules. report/consistent_tables.py swaps RUNS, REP and DS and calls
@@ -46,8 +53,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[3]
-RUNS, REP = ROOT / "runs", ROOT / "reports"
+from fraudadv.paths import REPORTS as REP, RUNS
+
 DS = ["ulb", "ieee_cis", "sparkov", "tabformer", "paysim", "baf"]
 DS_NAME = {"ulb": "ULB", "ieee_cis": "IEEE-CIS", "sparkov": "Sparkov", "tabformer": "TabFormer", "paysim": "PaySim", "baf": "BAF"}
 FAM = ["xgboost", "catboost", "mlp", "ft_transformer", "ivis", "hgnn", "hgt", "chronos2", "timesfm"]
@@ -405,7 +412,7 @@ def _fig_thickness(G, correlations, eps_fig):
 
 
 def thickness_analysis(A: pd.DataFrame, min_pairs=10, eps_fig=0.5):
-    """RQ3: does boundary thickness predict robustness? Writes reports/table4_thickness_corr.csv (Table S-XXIV,
+    """RQ3: does boundary thickness predict robustness? Writes reports/table4_thickness_corr.csv (Table S-XXXI,
     the rank correlations in the text), reports/table4_thickness.csv (every cell) and fig_thickness_vs_asr (Figure S5).
 
     Two thickness variants: along each fraud's own adversarial direction (attack grid; only frauds flipped at
@@ -473,7 +480,7 @@ TREE_F, NEURAL_F = ("xgboost", "catboost"), ("mlp", "ft_transformer", "ivis")
 
 
 def explain_summary():
-    """Table 5 in numbers: reports/table5_explain_summary.csv and table5_explain_agreement.csv (Table S-XXXII, RQ4
+    """Table 5 in numbers: reports/table5_explain_summary.csv and table5_explain_agreement.csv (Table S-L, RQ4
     numbers in the text). Per dataset and model: share of the global attribution mass (mean |attribution|)
     on attacker-controllable features and on history features, share of the three largest features, the top
     five features, and what successful constrained attacks move (largest mean |dx| and largest attribution
@@ -529,9 +536,9 @@ def explain_summary():
 
 def stats_tables(A: pd.DataFrame, eps=0.25):
     """Inference at eps: reports/table6_worstcase_ci.csv (Wilson CIs on the worst-case ASR; also read by Figure S7),
-    table6_friedman.csv (Friedman + Nemenyi ranks across datasets and settings, Table S-XXXIX), table6_mcnemar.csv
+    table6_friedman.csv (Friedman + Nemenyi ranks across datasets and settings, Table S-LVII), table6_mcnemar.csv
     (paired McNemar between models on the same frauds) and table6_mixed_model*.csv (Bayesian mixed model of
-    per-example evasion, Table S-XXXVIII)."""
+    per-example evasion, Table S-LVI)."""
     from fraudadv.stats.inference import friedman_nemenyi, mixed_model, pairwise_mcnemar, wilson_ci
 
     if A.empty:
@@ -677,7 +684,7 @@ def _grid_baseline_rows(D, A, eps, defense_mode):
 def defense_tables(A: pd.DataFrame, eps=0.25):
     """Table 7: every defense vs its undefended baseline: clean AUC / KS (unit and $), recall at 1% FPR,
     and worst-case ASR at eps in each dataset's defense threat model (adaptive attacks). Writes
-    reports/table7_defenses_by_dataset.csv (Table VII, Figure S7), the mean over datasets in
+    reports/table7_defenses_by_dataset.csv (Table VI, Figure S7), the mean over datasets in
     reports/table7_defenses.{md,csv}, and Figure S6 through fig_defense_tradeoff."""
     # results.csv: the tabular defenses; results_<tag>.csv: later runs (graph and foundation models, ivis augmentation)
     frames = [pd.read_csv(p) for p in sorted(RUNS.glob("*/defenses/results*.csv")) if p.stat().st_size > 1]
@@ -713,7 +720,7 @@ def defense_tables(A: pd.DataFrame, eps=0.25):
 def pareto_figure():
     """Clean-robust Pareto frontier of every model and defense: reports/fig_pareto.{png,pdf} and table16_pareto.csv
     (Figure S7), drawn by fraudadv.report.pareto from the defense, clean and worst-case CSVs written above, plus the
-    LoRA / zero-shot points of fraudadv.report.fm_adapt when present. A failure is written to fig_pareto.err."""
+    foundation-model points of fraudadv.report.fmadapt_all when present. A failure is written to fig_pareto.err."""
     try:
         from fraudadv.report import pareto
 
@@ -725,7 +732,7 @@ def pareto_figure():
 
 def certify_table():
     """Table 8: how close AATS gets to the exact MILP optimum on tree ensembles: reports/table8_aats_vs_milp.{csv,md}
-    (Table S-XXII, Table S-XXIII)."""
+    (Table S-XXIX, Table S-XXX)."""
     frames = [pd.read_csv(p) for p in sorted(RUNS.glob("*/attacks/certify_*.csv")) if p.stat().st_size > 1]
     if not frames:
         return
@@ -766,8 +773,8 @@ def certify_table():
 
 
 def robust_auc_table(A: pd.DataFrame, eps=0.25):
-    """Table 9: ranking metrics under the two attacker objectives: reports/table9_robust_auc.{csv,md} (Table S-XXX,
-    Table S-XXXI). Min-effort (the grid: each fraud moved just past the threshold) vs score-minimising (each
+    """Table 9: ranking metrics under the two attacker objectives: reports/table9_robust_auc.{csv,md} (Table S-XLVII,
+    Table S-XLVIII). Min-effort (the grid: each fraud moved just past the threshold) vs score-minimising (each
     fraud pushed as low as eps allows)."""
     frames = [pd.read_csv(p) for p in sorted(RUNS.glob("*/attacks/robust_auc*.csv")) if p.stat().st_size > 1]
     if not frames or A.empty:
@@ -794,7 +801,7 @@ def robust_auc_table(A: pd.DataFrame, eps=0.25):
 
 def history_table():
     """Table 10: history injection (camouflage) ASR by number of injected transactions k:
-    reports/table10_history.{csv,md} (Table S-XII)."""
+    reports/table10_history.{csv,md} (Table S-XIX)."""
     # history.csv: tabular and graph families; history_fm.csv: the two foundation models (run separately)
     files = sorted(RUNS.glob("*/attacks/history.csv")) + sorted(RUNS.glob("*/attacks/history_fm*.csv"))
     frames = [pd.read_csv(p) for p in files if p.stat().st_size > 1]
@@ -817,7 +824,7 @@ def _same_sample(P, S):
 
 
 def halves_table(eps=0.25):
-    """Table 11: reports/table11_halves.csv (Table S-XL). The fraud sample is stored in entity order, and a first
+    """Table 11: reports/table11_halves.csv (Table S-LVIII). The fraud sample is stored in entity order, and a first
     version of the grid ran the black-box attacks on its first half only. Per dataset, model and setting: share of
     the sample each model detects and worst-case ASR on the first half (the former black-box subset, sample.npz
     n_bb) and on the rest. Needs the full-sample grid (per-example outcomes for every row of the sample)."""
@@ -849,7 +856,7 @@ def halves_table(eps=0.25):
 
 
 def groups_table(eps=0.25):
-    """Table 12: reports/table12_groups.csv (Table S-XLIII, history-injection numbers in the text). Datasets where
+    """Table 12: reports/table12_groups.csv (Table S-LXI, history-injection numbers in the text). Datasets where
     only part of the rows have an entity (IEEE-CIS: transactions with no billing address get no client id,
     entity -1, and are pooled under one pseudo-client by the preparation). Per model and group: clean AUC and
     recall at the deployed threshold on the whole test set, share of the fraud sample detected, worst-case ASR
@@ -954,7 +961,7 @@ def _rerun_summary(g):
 
 
 def rerun_attack_table():
-    """Table 14: reports/table14_rerun_by_attack.csv (Table S-XLI) and its cells, table14_rerun_by_attack_cells.csv.
+    """Table 14: reports/table14_rerun_by_attack.csv (Table S-LIX) and its cells, table14_rerun_by_attack_cells.csv.
     The same comparison of the first grid with the whole-sample rerun, by attack. The first grid kept
     per-example outcomes only for the worst case, so single attacks are compared by their number of successes on
     the same frauds: the first grid's result rows against the rerun's stored scores on the same leading rows of
@@ -995,7 +1002,7 @@ def rerun_attack_table():
 
 
 def hsj_starts_table():
-    """Table 15: reports/table15_hsj_starts.csv, every runs/<d>/attacks/hsj_starts.csv in one file (Table S-XLII). HopSkipJump from five seeded starts (attacks/hsj_starts.py), every model
+    """Table 15: reports/table15_hsj_starts.csv, every runs/<d>/attacks/hsj_starts.csv in one file (Table S-LX). HopSkipJump from five seeded starts (attacks/hsj_starts.py), every model
     except the foundation models, all budgets: success rate of single starts (min, mean, max), of their union, the
     grid's HopSkipJump, Square and worst case on the same detected frauds, and the evasions the starts add to the
     grid's worst case."""

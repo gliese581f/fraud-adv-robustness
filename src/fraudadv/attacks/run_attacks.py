@@ -66,8 +66,11 @@ TREES = {"xgboost", "catboost"}
 # LoRA-adapted and zero-shot foundation models (fraudadv.models.foundation_adapt) are treated as foundation
 # models everywhere: same evaluation subsets, budgets and attacks as the frozen ones
 ADAPT_FAMS = {"chronos2_lora", "timesfm_lora", "chronos2_zs", "timesfm_zs"}
-FM = {"chronos2", "timesfm"} | ADAPT_FAMS
-CONTEXT_FAMS = {"hgnn", "hgt"} | FM   # models that read the transaction's context (graph or history series)
+# tabular foundation models (TabPFN-3.5, TabICLv2; zero-shot in-context and LoRA; package tabfm): attacked with the
+# foundation-model protocol (same 240 frauds, budgets and attacks), but they read only the feature row
+TFM_FAMS = {"tabpfn", "tabicl", "tabpfn_lora", "tabicl_lora"}
+FM = {"chronos2", "timesfm"} | ADAPT_FAMS | TFM_FAMS
+CONTEXT_FAMS = {"hgnn", "hgt"} | (FM - TFM_FAMS)   # models that read the transaction's context (graph or history series)
 
 # CPU budget per family: (white-box examples, PGD steps of the transfer attack, black-box examples,
 # Square queries, run HopSkipJump, thickness steps); None = the whole sample
@@ -83,6 +86,10 @@ ATTACK_WORST = "worst case (all attacks)"
 
 def load_model(dataset, fam, seed=0):
     """A trained model with .logit(X, ctx) (and .grad for differentiable ones)."""
+    if fam in TFM_FAMS:
+        from tabfm.train import build
+
+        return build(dataset, fam, seed)
     if fam in CONTEXT_FAMS:
         from fraudadv.hpo.train_context import load_context_model
 
@@ -290,6 +297,8 @@ def attack_model(g: Grid, rec: Recorder, fam, mode, cons, out, cells: CellCheckp
     """Every attack on one model under one threat model. Returns (transfer examples or None, thickness rows,
     MILP status rows, per-example worst-case outcomes)."""
     m, tau, X0, ctx0, l0, det, S = g.models[fam], g.tau[fam], g.X0, g.ctx0, g.l0[fam], g.det[fam], g.S
+    if hasattr(m, "grad_mask"):           # finite-difference models: differentiate only along the attacker's features
+        m.grad_mask = cons.mask.copy()
     per_ex = defaultdict(list)            # eps -> attacked logits of the black-box rows, one array per attack
     thick_rows, milp_rows, per_example = [], [], {}
     nwb, steps, nbb_f, nq, use_hsj, th_steps = BUDGET["fm" if fam in FM else "default"]
@@ -417,7 +426,7 @@ def run(dataset, families, n_wb=200, n_bb=100, seed=0, modes=("unconstrained", "
     runs_dir: read the fraud sample from and write every output to runs_dir/<dataset>/attacks/ instead of the
     study's folders (the ivis variants use runs_ivisvar/; there a consistent run's files carry their own tag).
     Each (threat model, model) is checkpointed when it finishes, so an interrupted run resumes after it."""
-    if any(f in FM for f in families):
+    if any(f in FM - TFM_FAMS for f in families):
         import chronos  # noqa: F401  must be imported before TensorFlow (ivis): the reverse order aborts
     consistent = "consistent" in modes
     if consistent and len(modes) > 1:

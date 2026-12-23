@@ -17,7 +17,7 @@ Inputs:  runs/<dataset>/<family>/ from train_context (study.db, best_params.json
 Outputs: the same folder, updated; hpo_v2.json when the family is done (hpo_v2_wip.json while it runs, so an
          interrupted run resumes); archived first-search files under runs/<dataset>/archive_hpo1/<family>/.
 
-Results: the final graph and foundation models of every result; Table V, Section VI-F,
+Results: the final graph and foundation models of every result; Table S-XXXV, Section VI-F,
 Table S-II and Table S-IV.
 
 usage: python -m fraudadv.hpo.topup_context <dataset> [--families hgnn,hgt,chronos2,timesfm]

@@ -23,10 +23,10 @@ Outputs
 
 Where the results use it
   * The tree ensembles' white-box attack in the attack grid (run_attacks.milp_attack, which solves inside the
-    AATS radius): Table III, Table IV, Table S-XI, Tables S-V to S-X.
-  * The certification of AATS (attacks/certify.py): Table S-XXII, Table S-XXIII.
+    AATS radius): Table III, Table IV, Table S-XVIII, Tables S-VI to S-XVII.
+  * The certification of AATS (attacks/certify.py): Table S-XXIX, Table S-XXX.
   * The tree rows of the ranking metrics under the score-minimising attacker (attacks/robust_auc.py, through
-    min_margin): Table S-XXX, Table S-XXXI.
+    min_margin): Table S-XLVII, Table S-XLVIII.
 
 The program
   Variables, in this column order:

@@ -13,17 +13,21 @@ Inputs
     transfer_consistent.npz and runs_consistent/<d>/defenses/results_consistent*.csv.
   - reports/analysis/consistent/realizable.csv (fraudadv.report.realizable_share).
 
-Outputs (reports/tables/ unless noted)
-  worst_case_three_attackers.csv  Table III: worst case at eps 0.25 under U, C and K, per dataset and model
-  worst_case_rank.csv             Table III, last column: each model's mean normalized rank over the K columns
-  consistent_summary.csv          C beside K per attack (mean over models), history injection, best defense
-  consistent_grid.csv             every attack, model and budget on the K datasets, C beside K
-  consistent_robust_auc.csv       score-minimizing attacker: change in AUC and KS, C beside K
-  consistent_history.csv          history injection with the study's and with repaired warm-up records
-  consistent_defenses.csv         defenses of the tabular models under C and K
-  defenses_context.csv            Table S-XXIX: defenses of the graph and foundation models under C and K
-  realizable_summary.csv          share of evasions that are impossible records, range over models
-  reports/fig_transfer_consistent.{pdf,png}   the transfer figure for K
+Outputs (reports/tables/ unless noted). The nine study families; the paper's versions of the first tables also
+show the detectors added later and come from fraudadv.report.all_detectors and supp_all (named after "all:").
+  worst_case_three_attackers.csv  worst case at eps 0.25 under U, C and K (all: Table III, worst_all.csv)
+  worst_case_rank.csv             mean normalized rank over the K columns (all: Table III, worst_rank_all.csv)
+  consistent_summary.csv          C beside K per attack, history, best defense (all: Table S-XXI, cons_summary_all.csv)
+  consistent_grid.csv             every attack, model and budget on the K datasets, C beside K (all: Tables S-XXII
+                                  to S-XXIV, cons_perdataset_all.csv)
+  consistent_robust_auc.csv       score-minimizing attacker, C beside K (all: Table S-XXV, cons_robustauc_all.csv)
+  consistent_history.csv          history injection, study and repaired records (all: Table S-XXVI,
+                                  cons_history_all.csv)
+  consistent_defenses.csv         Table S-XXVII: defenses of the tabular models under C and K
+  defenses_context.csv            defenses of the graph and frozen foundation models under C and K (all: Table
+                                  S-XLVI, defenses_ctx_all.csv)
+  realizable_summary.csv          Table S-XX: share of evasions that are impossible records, range over models
+  reports/fig_transfer_consistent.{pdf,png}   transfer for K, nine families (all: Figure S4, fig_transfer_all_k)
 
 Rates are shares in [0, 1].
 
@@ -129,10 +133,10 @@ def robust_auc_c_and_k():
     return R.drop_duplicates(["dataset", "model", "mode"], keep="last")
 
 
-# ---------------------------------------------------------------- Table III
+# ---------------------------------------------------------------- worst case (Table III: all_detectors.worst_case)
 
 def worst_case(G):
-    """Table III: worst-case ASR at eps 0.25 for every dataset, model and attacker (K only on the datasets where it
+    """Worst-case ASR at eps 0.25 for every dataset, model and attacker (K only on the datasets where it
     differs from C), and each model's mean normalized rank (rank / number of models, 1 = least robust) over the six
     consistent columns (K, or C where they coincide)."""
     W = G[(G["attack"] == WORST) & np.isclose(G["eps"], EPS)]
@@ -259,7 +263,8 @@ CONTEXT_DATASETS = ["ieee_cis", "sparkov", "tabformer", "paysim"]     # the data
 
 
 def defenses_context():
-    """Table S-XXIX: the defenses of the graph and foundation models: worst-case ASR at eps 0.25 under the
+    """The defenses of the graph and frozen foundation models (Table S-XLVI, with every detector, is
+    all_detectors.defenses_context): worst-case ASR at eps 0.25 under the
     constrained attacker (C) and, where it differs, the consistent one (K), and clean AUC, per dataset. C and AUC
     from reports/table7_defenses_by_dataset.csv (make_report.defense_tables), K from runs_consistent. Graph models
     perturb the transaction's own features with its history fixed; the foundation models train their head with the

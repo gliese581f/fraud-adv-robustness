@@ -1,6 +1,6 @@
 """Bring your own model: attack any fraud detector with the study's threat models, attacks and metrics.
 
-No result of the paper uses this file. It runs the protocol behind the attack grid (Table IV, Tables S-V to S-X)
+No result of the paper uses this file. It runs the protocol behind the attack grid (Table IV, Tables S-VI to S-XVII)
 on a model you supply, so its numbers compare with the paper's tables.
 
 Inputs: a dataset name, a model (an object with the methods below), and a threat model ("constrained" or

@@ -23,7 +23,7 @@ Output: runs/<dataset>/attacks/budget_check<tag>.csv, one row per (model, threat
 resumable (rows already in the file are skipped). With --tag, two processes on one dataset write separate files
 instead of overwriting each other's rows; concatenate them into budget_check.csv, the file the report reads.
 
-Results: Table S-XXI (supplement, five-times budget check) and the budget-check numbers of sections VI-B/VI-C
+Results: Table S-XXVIII (supplement, five-times budget check) and the budget-check numbers of sections VI-B/VI-C
 ("7 of 92 cells", printed by scripts/check_claims.py).
 
 usage: python -m fraudadv.attacks.budget_check <dataset> fam1,fam2,... [--tag _x]
@@ -109,7 +109,7 @@ def main(dataset, families, tag=""):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="Five-times attack budget check (Table S-XXI).")
+    ap = argparse.ArgumentParser(description="Five-times attack budget check (Table S-XXVIII).")
     ap.add_argument("dataset")
     ap.add_argument("families", help="comma-separated model families")
     ap.add_argument("--tag", default="", help="suffix of the output file, budget_check<tag>.csv (a second process "

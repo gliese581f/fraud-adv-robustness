@@ -19,8 +19,8 @@ Outputs: runs/<dataset>/<family>/ with the files of train_all (study.db, trials.
          seed<k>.pkl, test_scores_seed<k>.npy, metrics_seed<k>.json, metrics.json) plus test_subset.npy for
          the foundation models. Models are saved by save() and loaded by load_context_model().
 
-Results: Table V, Section VI-F and the foundation-model and graph rows of every grid table;
-Table S-II, Table S-IV; Table S-XXVIII for the LoRA and zero-shot
+Results: Table S-XXXV, Section VI-F and the foundation-model and graph rows of every grid table;
+Table S-II, Table S-IV; Table S-XXXVI for the LoRA and zero-shot
 families. The search spaces in space() are Table S-III.
 
 usage: python -m fraudadv.hpo.train_context <dataset> --families hgnn,hgt,chronos2,timesfm [--seeds 0,1,2]

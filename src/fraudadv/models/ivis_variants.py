@@ -27,7 +27,7 @@ Inputs and outputs: the arrays of fraudadv.data.load; a model is saved by IvisVa
 <path>/encoder.weights.h5 (the architecture is rebuilt from the params), <path>/head.pkl (logistic head and
 params) and <path>/knn.npz (reference embeddings, labels, k, T).
 
-Results: Tables S-XXV to S-XXVII (Table S-XXV, Table S-XXVI, Table S-XXVII), through
+Results: Tables S-XXXII to S-XXXIV (Table S-XXXII, Table S-XXXIII, Table S-XXXIV), through
 scripts/analysis/ivis_variants.py, which tunes, trains and attacks the variants (sup, smooth, and the study's
 own encoder with the neighbour vote) under runs_ivisvar/.
 """

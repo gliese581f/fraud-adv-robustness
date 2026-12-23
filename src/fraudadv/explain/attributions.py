@@ -19,8 +19,8 @@ Outputs (runs/<dataset>/explain/)
                           each fraud and its adversarial version, mean clean and adversarial attribution, n
   agreement.csv           Kendall tau between the models' global importance vectors
 
-Used by: report/make_report.py: explain_summary (reports/table5_explain_*.csv, Section VI-H, RQ4), Table S-XXXII
-(Table S-XXXII), Table S-XXXIII, Figure S12. explain/shap_values.py reuses `attribute` and
+Used by: report/make_report.py: explain_summary (reports/table5_explain_*.csv, Section VI-H, RQ4), Table S-L
+(Table S-L), Table S-LI, Figure S12. explain/shap_values.py reuses `attribute` and
 the same rows for Figures S8 to S11.
 
 usage: python -m fraudadv.explain.attributions <dataset> [fam1,fam2,...]

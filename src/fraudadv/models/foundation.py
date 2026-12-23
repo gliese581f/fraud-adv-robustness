@@ -23,10 +23,10 @@ Inputs and outputs
     runs/<dataset>/{chronos2,timesfm}/seed<k>.pkl.
 
 Results that use it
-    The foundation-model table (Table V), the foundation models in the grid tables (Table III, Table IV,
-    Tables S-V to S-X), clean performance (Table S-IV), history injection (Table S-XII), and the no-embedding ablation
+    The foundation-model table (Table S-XXXV), the foundation models in the grid tables (Table III, Table IV,
+    Tables S-VI to S-XVII), clean performance (Table S-IV), history injection (Table S-XIX), and the no-embedding ablation
     of Section VI-F (hpo/fm_ablation.py). models/foundation_adapt.py builds the LoRA and zero-shot variants
-    (Table S-XXVIII) on these classes.
+    (Table S-XXXVI) on these classes.
 
 Threads: FRAUDADV_THREADS (default 4). The backbone runs on the device of fraudadv.device; the head on CPU.
 """
@@ -46,6 +46,29 @@ os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
 N_THREADS = int(os.environ.get("FRAUDADV_THREADS", "4"))
 L = 32
 _BACKBONES: dict = {}     # one loaded backbone per name, shared by every model in the process
+AMOUNT_FEATURE = {"baf": "proposed_credit_limit"}   # a dataset without a log_amt feature: its amount feature
+
+
+def strict_group_mask(enc_cls):
+    """Batch-invariant Chronos-2 group attention (2026-11-23; off unless FRAUDADV_C2_STRICT=1, the reported results
+    use the released mask). The released mask is group mask x patch mask with (1 - m) * finfo.min, so a patch that is
+    padding in both series of a transaction (16 or fewer history points) has every key masked and attends uniformly
+    to the whole batch; mean pooling then makes the embedding depend on the other rows of the batch (Section S-XVI,
+    Tables S-XXXVIII and S-XXXIX). Here keys of other groups are -inf, so such a query attends within its own group, exactly as when
+    the row is encoded alone."""
+    from einops import rearrange
+
+    stock = enc_cls._construct_and_invert_group_time_mask
+    if getattr(stock, "_strict", False):
+        return
+
+    def strict(group_ids, attention_mask, floating_type):
+        mm = stock(group_ids, attention_mask, floating_type)
+        other = ~(group_ids[:, None] == group_ids[None, :])
+        return mm.masked_fill(rearrange(other, "q b -> 1 1 q b"), float("-inf"))
+
+    strict._strict = True
+    enc_cls._construct_and_invert_group_time_mask = staticmethod(strict)
 
 
 class Chronos2Backbone:
@@ -64,6 +87,8 @@ class Chronos2Backbone:
         self.model = self.pipe.model.eval()
         for p in self.model.parameters():
             p.requires_grad_(False)
+        if os.environ.get("FRAUDADV_C2_STRICT") == "1":
+            strict_group_mask(type(self.model.encoder))
 
     def embed(self, amt, gap, mask):
         """amt, gap: (B, L) float tensors; mask: (B, L) bool, True = observed."""
@@ -132,7 +157,7 @@ class FoundationModel:
     class-weighted binary cross-entropy over precomputed embeddings, batches of 1024 rows, one validation
     AUPRC per epoch, the best epoch kept, stop after params["patience"] epochs without a gain of more than
     1e-4. With params["adv"] set, the head trains with fraudadv.models.zoo.adversarial_loss instead (the
-    defenses of Table VII)."""
+    defenses of Table VI)."""
 
     differentiable = True
     backbone_name = "chronos2"
@@ -141,7 +166,10 @@ class FoundationModel:
     def __init__(self, dataset=None, features=None, mu=None, sd=None):
         self.dataset = dataset
         if features is not None:
-            self.ia = features.index("log_amt")
+            # the amount series is log(1 + amount); BAF has no log_amt feature, so its amount feature (the proposed
+            # credit limit, in original units) is log-transformed here
+            self.log_cur = "log_amt" not in features
+            self.ia = features.index(AMOUNT_FEATURE.get(dataset, "log_amt") if self.log_cur else "log_amt")
             self.ig = next((i for i, f in enumerate(features) if f.endswith("log_dt_prev")), None)
             self.mu, self.sd = np.asarray(mu, np.float32), np.asarray(sd, np.float32)
 
@@ -171,10 +199,14 @@ class FoundationModel:
         # current point from x (attackable), unscaled
         x = X
         a_cur = x[:, self.ia] * float(self.sd[self.ia]) + float(self.mu[self.ia])
+        if getattr(self, "log_cur", False):
+            a_cur = torch.log1p(a_cur.clamp(min=0))
         if self.ig is not None:
             g_cur = x[:, self.ig] * float(self.sd[self.ig]) + float(self.mu[self.ig])
         else:
+            # no time-gap feature (ULB, BAF): the gap to the previous point of the series, 0 when there is none
             g_cur = torch.log1p((t_cur.squeeze(1) - t_hist[:, 0]).clamp(min=0)).float()
+            g_cur = torch.where(hist_ok[:, 0], g_cur, torch.zeros_like(g_cur))
         # oldest -> newest, current last
         amt = torch.cat([a_hist.flip(1), a_cur.unsqueeze(1)], 1)
         gap = torch.cat([g_hist.flip(1), g_cur.unsqueeze(1)], 1)

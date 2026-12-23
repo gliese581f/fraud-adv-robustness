@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import gzip
 import os
+import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -57,9 +58,17 @@ def show_figure(name, width=900):
         print(f"{name}.png not found in reports")
 
 
+_PDF_DATE = re.compile(rb"/CreationDate \(D:[0-9Z+\-']*\)")
+
+
 def _content(path):
+    """The bytes to compare: gzip and PDF files store a time stamp, which is left out."""
     data = path.read_bytes()
-    return gzip.decompress(data) if path.suffix == ".gz" else data    # gzip stores a time stamp: compare content
+    if path.suffix == ".gz":
+        return gzip.decompress(data)
+    if path.suffix == ".pdf":                  # a build without SOURCE_DATE_EPOCH writes the time it ran
+        return _PDF_DATE.sub(b"/CreationDate ()", data)
+    return data
 
 
 def check(files, reference=None):

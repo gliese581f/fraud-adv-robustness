@@ -9,16 +9,17 @@ table11_halves.csv.
 Outputs, one function each (reports/tables/<file>):
   datasets              datasets.csv            Table II: rows, frauds, features, controllable features, fraud sample
   hpo_trials            hpo_trials.csv          Table S-II: finished hyperparameter trials per dataset and family
-  grid_per_dataset      grid_per_dataset.csv    Tables S-V to S-X: ASR by dataset, setting, attack, model and budget,
-                                                with robust AUC and KS
-  robust_auc_mean       robust_auc_mean.csv     Table S-XXX: change in AUC and KS under attack, constrained, mean over
-                                                datasets
-  halves_by_dataset     halves_by_dataset.csv   Table S-XL (top rows): the two halves of each fraud sample, mean over
+  grid_per_dataset      grid_per_dataset.csv    ASR by dataset, setting, attack, model and budget, with robust AUC and KS,
+                                                nine families (the paper's Tables S-VI to S-XVII show every detector:
+                                                fraudadv.report.supp_all, perdataset_all.csv)
+  robust_auc_mean       robust_auc_mean.csv     change in AUC and KS under attack, constrained, mean over datasets, nine
+                                                families (Table S-XLVII with every detector: supp_all, robustauc_all.csv)
+  halves_by_dataset     halves_by_dataset.csv   Table S-LVIII (top rows): the two halves of each fraud sample, mean over
                                                 the models of each dataset
-  drivers               drivers.csv             Table S-XXXIII: each model's three largest features and the three whose
+  drivers               drivers.csv             Table S-LI: each model's three largest features and the three whose
                                                 attribution the attack changes most
-  budget_check          budget_check.csv        Table S-XXI: the grid against five-times stronger APGD and Square
-  foundation_models     foundation_models.csv   Table V: the foundation models beside the MLP and the HGNN
+  budget_check          budget_check.csv        Table S-XXVIII: the grid against five-times stronger APGD and Square
+  foundation_models     foundation_models.csv   Table S-XXXV: the foundation models beside the MLP and the HGNN
 
 Rates are shares in [0, 1]; AUC and KS are on their usual scale.
 
@@ -100,7 +101,7 @@ def hpo_trials():
 
 
 def grid_per_dataset(A):
-    """Tables S-V to S-X: every dataset, setting, attack, model and budget of the grid, with robust AUC and KS
+    """Tables S-VI to S-XVII: every dataset, setting, attack, model and budget of the grid, with robust AUC and KS
     under the minimum-effort attack."""
     cols = ["dataset", "mode", "attack", "model", "eps", "asr", "asr_usd", "robust_auc", "robust_ks"]
     g = A[A["eps"].isin([0.05, 0.1, 0.25, 0.5, 1.0])]
@@ -109,7 +110,7 @@ def grid_per_dataset(A):
 
 
 def robust_auc_mean():
-    """Table S-XXX: change in AUC and KS under the minimum-effort and the score-minimizing attacker, constrained,
+    """Table S-XLVII: change in AUC and KS under the minimum-effort and the score-minimizing attacker, constrained,
     eps 0.25, mean over datasets per model, from reports/table9_robust_auc.csv (per dataset: that file itself)."""
     p = REP / "table9_robust_auc.csv"
     if not p.exists():
@@ -125,7 +126,7 @@ def robust_auc_mean():
 
 
 def halves_by_dataset():
-    """Table S-XL, top rows: share of the sampled frauds detected (constrained models) and worst-case ASR at
+    """Table S-LVIII, top rows: share of the sampled frauds detected (constrained models) and worst-case ASR at
     eps 0.25 on the first and second half of each entity-ordered fraud sample, mean over the models of each
     dataset, from reports/table11_halves.csv (per model, as in the IEEE-CIS rows: that file)."""
     p = REP / "table11_halves.csv"
@@ -145,7 +146,7 @@ def halves_by_dataset():
 
 
 def drivers():
-    """Table S-XXXIII: per dataset and model, the three features with the largest mean absolute attribution over
+    """Table S-LI: per dataset and model, the three features with the largest mean absolute attribution over
     1,000 test transactions, and per setting the three whose attribution changes most between each detected fraud
     and its high-confidence adversarial example at eps 0.5 (empty: no successful attack to explain)."""
     rows = []
@@ -168,7 +169,7 @@ def drivers():
 
 
 def budget_check():
-    """Table S-XXI: worst-case ASR at eps 0.25 of the grid and of the grid plus APGD with five times the iterations
+    """Table S-XXVIII: worst-case ASR at eps 0.25 of the grid and of the grid plus APGD with five times the iterations
     from new random starts and Square with five times the queries and two seeds, on the same detected frauds, from
     runs/<d>/attacks/budget_check.csv (fraudadv.attacks.budget_check)."""
     fr = [pd.read_csv(p) for p in sorted(RUNS.glob("*/attacks/budget_check.csv")) if p.stat().st_size > 1]
@@ -190,7 +191,7 @@ def _mean_clean_metrics(d, f, name="metrics.json"):
 
 
 def foundation_models(A):
-    """Table V: the foundation models beside the MLP (same tabular features, no history encoder) and the HGNN
+    """Table S-XXXV: the foundation models beside the MLP (same tabular features, no history encoder) and the HGNN
     (history as a graph): mean test AUC and AUPRC over seeds, AUPRC of the same head with the encoding set to zero
     (runs/<d>/<fm>/ablation_noemb.json, fraudadv.hpo.fm_ablation), worst-case ASR at eps 0.25 in both settings, and
     history injection with eight transactions, best of four amounts (reports/table10_history.csv)."""

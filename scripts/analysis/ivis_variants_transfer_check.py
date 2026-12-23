@@ -4,7 +4,7 @@ For each ivis variant (seed 0) and threat setting, replay the study's eps-0.5 hi
 MLP, FT-Transformer and ivis (runs/<d>/attacks/adv_<mode>_<source>.npz, kappa 2) against the variant, and count the
 detected frauds they evade that the variant's own eps-0.5 worst case (grid plus adaptive attacks) did not.
 Prints one line per dataset, model and setting; writes nothing. A robustness check for the ivis variants
-(Tables S-XXV to S-XXVII report the grid and adaptive results; this confirms transfer adds little).
+(Tables S-XXXII to S-XXXIV report the grid and adaptive results; this confirms transfer adds little).
 
 usage (from the repository root): PYTHONPATH=src python scripts/analysis/ivis_variants_transfer_check.py [datasets]
        default datasets: sparkov, tabformer, baf, ieee_cis

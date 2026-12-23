@@ -8,8 +8,10 @@ dataset and part, each under its source's terms, with Croissant metadata.
          writes DIR/<dataset>_data.tar, DIR/<dataset>_runs.tar, croissant.json and SHA256SUMS; IEEE-CIS ships no
          data archive and its runs archive holds scripts/ieee_cis_release.py's export instead of its .npz files
 
-Archives unpack into the repository root (data/processed/<dataset>/..., runs/<dataset>/...). Left out: stale
-copies (archive_*, backup_*, *_v1 files), checkpoints and partial files, markers and logs. Nothing here uploads:
+Archives unpack into the repository root (data/processed/<dataset>/..., runs/<dataset>/..., and the folders of the
+later detectors and studies: runs_consistent/, runs_fm_adapt/, runs_fm_adapt_consistent/, runs_tabfm/,
+runs_tabfm_consistent/, runs_c2batch/, runs_ivisvar/, each <folder>/<dataset>/...). Left out: stale copies (archive_*, backup_*,
+superseded/, *_v1 files, the first-grid IEEE-CIS defense shards), checkpoints and partial files, markers and logs. Nothing here uploads:
 the bundle goes public only after the author's review (DATA.md).
 """
 from __future__ import annotations
@@ -35,12 +37,19 @@ TERMS = {   # what each archive is shared under; Kaggle-page terms still to conf
     "paysim": "terms of the PaySim data (commonly CC BY-SA 4.0; to confirm)",
     "baf": "terms of the Bank Account Fraud data (commonly CC BY-NC-SA 4.0, non-commercial; to confirm)",
 }
-SKIP_PARTS = ("archive_", "backup_", "history_v1", "hpo1")
+SKIP_PARTS = ("archive_", "backup_", "history_v1", "hpo1", "superseded")
 SKIP_NAMES = ("ckpt", "partial", ".done", ".merged", ".delegated", ".archived", "delegated_topup", "reattack.txt")
+# first-grid shards of the IEEE-CIS tabular defenses, merged into defenses/results.csv by the final run
+SUPERSEDED = {Path("defenses") / f"results_{f}.csv" for f in ("xgboost", "catboost", "mlp", "ft_transformer", "ivis")}
+# the folders of the detectors and studies added after the first grid (fraudadv.paths), shipped beside runs/<dataset>/
+EXTRA = {"runs_consistent": "FRAUDADV_RUNS_CONSISTENT", "runs_fm_adapt": "FM_ADAPT_RUNS",
+         "runs_fm_adapt_consistent": "FM_ADAPT_CONSISTENT", "runs_tabfm": "TABFM_RUNS",
+         "runs_tabfm_consistent": "TABFM_RUNS_CONSISTENT", "runs_c2batch": "C2BATCH_RUNS",
+         "runs_ivisvar": None}         # scripts/analysis/ivis_variants.py (its report/ summaries are rebuilt from it)
 
 
 def keep(rel: Path) -> bool:
-    if any(p.startswith(SKIP_PARTS) for p in rel.parts):
+    if any(p.startswith(SKIP_PARTS) for p in rel.parts) or rel in SUPERSEDED:
         return False
     n = rel.name
     return not (n.startswith(SKIP_NAMES) or n.endswith(("_v1.npz", "_v1.csv", "_before_repair.csv", ".log", ".tmp", ".new"))
@@ -54,10 +63,17 @@ def members(d: str):
         src = PROC / d
         out[f"{d}_data.tar"] = [(p, Path("data/processed") / d / p.relative_to(src)) for p in sorted(src.rglob("*"))
                                 if p.is_file() and keep(p.relative_to(src)) and not p.name.endswith(".part00")]
-    src = RUNS / d
-    files = [(p, Path("runs") / d / p.relative_to(src)) for p in sorted(src.rglob("*")) if p.is_file() and keep(p.relative_to(src))]
+    files = []
+    for folder, root in [("runs", RUNS)] + [(k, Path(os.environ.get(v or "", REPO / k))) for k, v in EXTRA.items()]:
+        src = root / d
+        if src.is_dir():
+            files += [(p, Path(folder) / d / p.relative_to(src)) for p in sorted(src.rglob("*"))
+                      if p.is_file() and keep(p.relative_to(src))]
     if d == "ieee_cis":
-        files = [(p, a) for p, a in files if p.suffix != ".npz"]   # replaced by the export (no source values)
+        # runs/ieee_cis: replaced by the export (no source values); the other folders' .npz files hold feature rows
+        # that the export does not re-encode, so they stay out (scripts/reproduce.sh and the foundation-variant and
+        # tabular-FM scripts rebuild them)
+        files = [(p, a) for p, a in files if p.suffix != ".npz"]
     out[f"{d}_runs.tar"] = files
     return out
 
@@ -91,7 +107,7 @@ def croissant(out: Path, archives: dict):
                      "cr": "http://mlcommons.org/croissant/", "dct": "http://purl.org/dc/terms/"},
         "@type": "sc:Dataset", "dct:conformsTo": "http://mlcommons.org/croissant/1.0",
         "name": "fraudadv-benchmark",
-        "description": "Processed arrays, trained models (nine families), fraud samples, adversarial examples and results "
+        "description": "Processed arrays, trained models (every detector family), fraud samples, adversarial examples and results "
                        "of the fraud-detection adversarial robustness benchmark on six public datasets. IEEE-CIS ships "
                        "without source values; scripts/ieee_cis_release.py rebuilds it from the official files.",
         "license": sorted(set(TERMS.values())), "url": "TBD (DOI on release)", "version": "1.0.0",

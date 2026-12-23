@@ -15,9 +15,9 @@ Inputs: a fitted model (through TreeEnsemble) and frauds as standardized feature
 attacked points, success flags, L-inf costs and the number of model queries per fraud.
 
 The exact MILP of Kantchelian et al. (2016), in milp.py, is the trees' white-box attack in the grid and certifies
-how close AATS comes to the minimal distance (Table S-XXII, Table S-XXIII). AATS and box_search (through
-blackwhite.aats) are the grid's AATS attack on trees (Table III, Table IV, Table S-XI, Tables S-V to S-X), and
-TreeEnsemble also serves the exact boundary thickness (Table S-XXIV, boundary/thickness.py).
+how close AATS comes to the minimal distance (Table S-XXIX, Table S-XXX). AATS and box_search (through
+blackwhite.aats) are the grid's AATS attack on trees (Table III, Table IV, Table S-XVIII, Tables S-VI to S-XVII), and
+TreeEnsemble also serves the exact boundary thickness (Table S-XXXI, boundary/thickness.py).
 """
 from __future__ import annotations
 

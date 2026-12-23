@@ -57,6 +57,12 @@ on 2026-11-14 by rebuilding from the raw files and comparing the sha256 of every
 
   Models, scores and CSV results hold no source values and ship as for the other datasets; whether models
   trained on competition data may ship is checked before the data release.
+- **The detectors and studies added after the first grid:** each dataset's runs archive also holds its part of
+  `runs_consistent/` (the consistent attacker), `runs_fm_adapt/` and `runs_fm_adapt_consistent/` (LoRA-tuned and
+  zero-shot Chronos-2 / TimesFM), `runs_tabfm/` and `runs_tabfm_consistent/` (TabICLv2, TabPFN-3.5),
+  `runs_c2batch/` (the Chronos-2 batch study) and `runs_ivisvar/` (the Triplet NN variants), under the same terms.
+  For IEEE-CIS their `.npz` files stay out (adversarial examples hold feature rows that the export does not
+  re-encode); `scripts/foundation_variants.sh` and `scripts/tabular_fm.sh` rebuild them.
 
 The data release goes public only after the author's review. The DOI bundle (data, models, attack outputs,
 with Croissant metadata) is prepared but not uploaded.

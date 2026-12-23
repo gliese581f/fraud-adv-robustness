@@ -17,7 +17,7 @@ StructuralZeros adds the combinations the hand rules miss: a pair of discrete va
 although independence predicts at least EMIN rows (on IEEE-CIS, dist1 exists only for product W, which never
 carries device data). violations_all(ds, X) applies both.
 
-Results: Table S-XIII counts the constrained evasions this validator flags, and the consistent
+Results: Table S-XX counts the constrained evasions this validator flags, and the consistent
 attacker's repair (fraudadv.attacks.consistent) uses StructuralZeros. Shared with the project's other papers;
 identical in behaviour to decoydef/consistency.py (sha256 prefix 5996da32d6e1).
 """

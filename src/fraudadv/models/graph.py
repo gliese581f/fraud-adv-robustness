@@ -25,8 +25,8 @@ Inputs and outputs
     and saves their weights to runs/<dataset>/{hgnn,hgt}/seed<k>.pkl.
 
 Results that use it
-    The graph families in every grid result (Table III, Table IV, Tables S-V to S-X), clean performance (Table S-IV),
-    their hyperparameters (Table S-II), transfer (Figure 1) and history injection (Table S-XII).
+    The graph families in every grid result (Table III, Table IV, Tables S-VI to S-XVII), clean performance (Table S-IV),
+    their hyperparameters (Table S-II), transfer (Figure 1) and history injection (Table S-XIX).
 
 Threads: FRAUDADV_THREADS (default 4).
 """
@@ -194,7 +194,7 @@ class GraphModel:
     (optionally only the first params["steps_per_epoch"] batches of each epoch), one validation AUPRC per
     epoch, and the weights of the best epoch kept; stops after params["patience"] epochs without a gain of
     more than 1e-4. With params["adv"] set, each batch uses the adversarial-training loss of
-    fraudadv.models.zoo.adversarial_loss instead (the defenses of Table VII)."""
+    fraudadv.models.zoo.adversarial_loss instead (the defenses of Table VI)."""
 
     differentiable = True
     kind = "hgnn"

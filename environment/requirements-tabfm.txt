@@ -1,0 +1,6 @@
+# The tabular foundation models (package tabfm: TabICLv2, TabPFN-3.5), on top of environment/requirements.txt.
+# The paper's runs: one NVIDIA A40 per backend, CUDA build of the torch of requirements-lock.txt.
+# TabPFN-3.5's weights are gated: accept the licence on the vendor's site and export TABPFN_TOKEN.
+tabpfn==10.2.0
+tabicl==2.2.0
+hf_transfer

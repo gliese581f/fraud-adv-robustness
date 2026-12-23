@@ -27,7 +27,7 @@ run the attack in the same way.
 Results. The paper's attack grid (runs/<dataset>/attacks/results_full_*.csv) was computed before this guard
 existed: its HopSkipJump rows used unseeded starts and cannot be repeated bit for bit. No search of that grid was
 stuck (a stuck search never returns, and every run finished). The five-start HopSkipJump check (hsj_starts.py,
-Table S-XLII) runs with the guard. Table S-XLI (reports/table14_rerun_by_attack.csv) measures how much two
+Table S-LX) runs with the guard. Table S-LIX (reports/table14_rerun_by_attack.csv) measures how much two
 unseeded runs of the grid differ.
 
 If another copy of this guard (hyperdef.hsjguard) has already patched the class in this process, install()

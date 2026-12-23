@@ -15,7 +15,7 @@ compute   python -m fraudadv.report.attack_views compute <dataset>
   writes runs/<ds>/causal/views.pkl
 figures   python -m fraudadv.report.attack_views figures
   reports/fig_attack_views.{pdf,png} (Figure 2), fig_attack_map, fig_attack_slices, fig_attack_profile,
-  fig_attack_distance (Figures S15 to S18), and CSVs in reports/attack_views/ (Table S-XXXVII in
+  fig_attack_distance (Figures S15 to S18), and CSVs in reports/attack_views/ (Table S-LV in
   attack_examples*.csv, the numbers quoted with Figure 2 in attack_view_numbers.csv); the drawing is in
   fraudadv.report.attack_figures
 slice     python -m fraudadv.report.attack_views slice [<dataset> ...]

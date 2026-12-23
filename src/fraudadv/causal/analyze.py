@@ -1,11 +1,11 @@
-"""Causal analysis of the architecture ablations (fraudadv.causal.ablate): Table VI and Tables S-XXXIV to S-XXXVI,
+"""Causal analysis of the architecture ablations (fraudadv.causal.ablate): Table V and Tables S-LII to S-LIV,
 Figures S13 and S14.
 
 Inputs: runs/<dataset>/causal/out_<variant>_seed<s>_<mode>.npz (per-fraud outcomes of every ablation variant) and
 clean_<variant>_seed<s>.json (clean metrics) on Sparkov, TabFormer, IEEE-CIS and BAF.
 Outputs: the summary CSVs in reports/causal/ (per_fraud_outcomes.csv.gz, contrasts.csv, factorial_lpm.csv,
-clean_metrics.csv; Table VI and Table S-XXXV are the "pooled" rows of contrasts.csv, Table S-XXXVI is
-factorial_lpm.csv), then fraudadv.causal.report.write_all adds variants_clean.csv (Table S-XXXIV),
+clean_metrics.csv; Table V and Table S-LIII are the "pooled" rows of contrasts.csv, Table S-LIV is
+factorial_lpm.csv), then fraudadv.causal.report.write_all adds variants_clean.csv (Table S-LII),
 factorial_effects.csv and Figures S13 and S14.
 
 Estimands, per intervention (treated variant vs its control, same seed, same frauds, same attacks and budgets):

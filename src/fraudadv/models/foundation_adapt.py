@@ -27,8 +27,8 @@ Inputs and outputs
     their forecasts of the dataset's own transactions in runs/<dataset>/<family>/forecast_cache.npz.
 
 Results that use it
-    The LoRA and zero-shot table (Table S-XXVIII) and their points on the clean-robust Pareto frontiers
-    (Figure S7). They were trained with `python -m fraudadv.hpo.train_context <d> --families
+    The LoRA and zero-shot table (Table S-XXXVI), the LoRA and zero-shot rows of every all-detector table (Tables
+    III, IV, VI, S-IV, S-XVIII, S-XIX, S-XLV) and their points on the clean-robust Pareto frontiers (Figure S7). They were trained with `python -m fraudadv.hpo.train_context <d> --families
     chronos2_lora,timesfm_lora,chronos2_zs,timesfm_zs` and attacked by the grid.
 
 LoRA training settings: learning rate of the adapters `lora_lr` (default LORA_LR = 2e-4) and at most
@@ -115,6 +115,19 @@ def lora_state(model):
     return {k: v.detach().cpu().clone() for k, v in model.named_parameters() if "lora_" in k}
 
 
+def eager_attention(model):
+    """Switch a Chronos-2 model to the library's eager attention (2026-11-23). Chronos-2's group attention masks with
+    finfo.min, and a padded patch whose whole group is padded (a short history) gives a fully masked row. PyTorch's
+    fused CPU attention (sdpa) returns the same forward output for it but backward gradients of order 1e25-1e31 for
+    the adapters, so the joint gradient clip zeroed every update and the PaySim LoRA model never trained. The eager
+    path (matmul + softmax) gives the same embeddings (max difference about 1e-6) and finite gradients (about 5e2).
+    The Sparkov and TabFormer LoRA models trained on a GPU, whose attention kernel does not show this."""
+    for mod in model.modules():
+        cfg = getattr(mod, "config", None)
+        if cfg is not None and hasattr(cfg, "_attn_implementation"):
+            cfg._attn_implementation = "eager"
+
+
 class LoRAFoundationModel(FoundationModel):
     """Frozen-family detector with a LoRA-adapted encoder. Each instance owns its backbone copy and its
     embedding cache (embeddings depend on the adapters, so nothing is shared across seeds or families)."""
@@ -128,8 +141,11 @@ class LoRAFoundationModel(FoundationModel):
         return self._cache
 
     def _make_backbone(self):
-        """A fresh backbone of this family with adapters added (not the shared frozen one)."""
+        """A fresh backbone of this family with adapters added (not the shared frozen one); Chronos-2 with eager
+        attention (eager_attention)."""
         bb = Chronos2Backbone() if self.backbone_name == "chronos2" else TimesFM25Backbone()
+        if self.backbone_name == "chronos2":
+            eager_attention(bb.model)
         self.lora_modules = add_lora(bb.model, LORA_TARGETS[self.backbone_name])
         bb.model.eval()
         return bb
@@ -435,6 +451,8 @@ class ZeroShotFoundationModel(FoundationModel):
         """Unscaled log-amount and log-gap (None when the gap is not a feature) of the current transactions."""
         X = np.asarray(X, np.float32)
         a = X[:, self.ia].astype(np.float64) * float(self.sd[self.ia]) + float(self.mu[self.ia])
+        if getattr(self, "log_cur", False):              # BAF: amount feature in original units (models/foundation.py)
+            a = np.log1p(np.maximum(a, 0.0))
         if self.ig is not None:
             g = X[:, self.ig].astype(np.float64) * float(self.sd[self.ig]) + float(self.mu[self.ig])
         else:
@@ -464,7 +482,11 @@ class ZeroShotFoundationModel(FoundationModel):
         r, w, ok = self._parts(X, ctx)
         g = np.zeros(np.asarray(X).shape, np.float32)
         s = np.sign(r) / w * ok[:, None]
-        g[:, self.ia] = s[:, 0] * float(self.sd[self.ia])
+        da = float(self.sd[self.ia])
+        if getattr(self, "log_cur", False):              # d log(1 + a) / dx = sd / (1 + a), a in original units
+            raw = np.asarray(X, np.float64)[:, self.ia] * float(self.sd[self.ia]) + float(self.mu[self.ia])
+            da = da / (1.0 + np.maximum(raw, 0.0))
+        g[:, self.ia] = s[:, 0] * da
         if self.ig is not None:
             g[:, self.ig] = s[:, 1] * float(self.sd[self.ig])
         return g

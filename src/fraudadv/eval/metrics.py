@@ -12,8 +12,8 @@ Used by:
     written to runs/<dataset>/<family>/metrics*.json
   * every attack success rate: the model's decision threshold is `threshold_at_fpr(..., 0.01)`, the score at a
     1% weighted false-positive rate on the validation split (attacks/run_attacks.py, byom.py)
-  * ranking metrics under attack (Table S-XXX, Table S-XXXI, Table S-XVIII): attacks/robust_auc.py
-  * defenses (Table VII): defenses/run_defenses.py
+  * ranking metrics under attack (Table S-XLVII, Table S-XLVIII, Table S-XXV): attacks/robust_auc.py
+  * defenses (Table VI): defenses/run_defenses.py
 """
 from __future__ import annotations
 

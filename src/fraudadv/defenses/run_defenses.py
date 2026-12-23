@@ -11,6 +11,8 @@ Defenses
   pgd_at      mlp, ft_transformer, hgnn, hgt, chronos2, timesfm: PGD adversarial training (Madry et al. 2018). The
               graph models perturb the transaction's own features with its history fixed; the foundation models
               train their head with the frozen encoder's clean embedding held fixed (fraudadv.models.foundation)
+              chronos2_lora, timesfm_lora (added 2026-11-23): the same, with the seed-0 LoRA-adapted encoder held
+              fixed and a new head trained over its clean embedding, as for the frozen encoders
   trades      the same families: TRADES (Zhang et al. 2019), beta = 6
   adv_aug     ivis: adversarial augmentation. ivis trains through the ivis library's own triplet-loss loop, which
               takes no per-batch loss, so PGD-AT and TRADES cannot be applied; instead, as adversarial boosting,
@@ -19,7 +21,8 @@ Defenses
               training frauds with AATS, add the evasions as extra frauds, refit.
   monotone    xgboost: monotone constraints on the attacker-controllable features, direction = sign of the
               training-set Spearman correlation with the label (Incer et al. 2018)
-  squeeze     every family: feature-squeezing detector (Xu et al. 2018). A transaction whose fraud
+  squeeze     every family (the only defense of the zero-shot chronos2_zs and timesfm_zs, which have no trained
+              parameters): feature-squeezing detector (Xu et al. 2018). A transaction whose fraud
               probability moves by more than delta when its attacker-controllable features are rounded to a
               0.25-sd grid is sent to review. delta and the score threshold are set together so that the system
               still flags 1% of legitimate validation traffic.
@@ -45,9 +48,9 @@ Output: runs/<d>/defenses/results<tag>.csv (resumable: finished (model, defense,
         --defenses runs a subset of each family's defenses, --eps a subset of the budgets (the graph and
         foundation-model defenses and ivis's adversarial augmentation ran at eps 0.25 only, the budget of Table VII).
 
-Used by: Table VII (reports/table7_defenses_by_dataset.csv), Figures S6 and S7, Section VI-J (RQ5,
+Used by: Table VI (reports/table7_defenses_by_dataset.csv), Table S-XLV, Figures S6 and S7, Section VI-J (RQ5,
 make_report.defense_tables). defenses/run_defenses_consistent.py reuses DEFENSE_MODE, DEFENSES, train_defended and
-evaluate (with eps=[0.25]) for Table S-XX.
+evaluate (with eps=[0.25]) for Table S-XXVII.
 
 usage: python -m fraudadv.defenses.run_defenses <dataset> [--families ...] [--defenses a,b] [--eps 0.25] [--tag _x]
 """
@@ -73,7 +76,12 @@ ADV_TRAINED = ["none", "pgd_at", "trades", "squeeze"]
 DEFENSES = {"mlp": ADV_TRAINED, "ft_transformer": ADV_TRAINED,
             "xgboost": ["none", "adv_boost", "monotone", "squeeze"], "catboost": ["none", "adv_boost", "squeeze"],
             "ivis": ["none", "adv_aug", "squeeze"],
-            "hgnn": ADV_TRAINED, "hgt": ADV_TRAINED, "chronos2": ADV_TRAINED, "timesfm": ADV_TRAINED}
+            "hgnn": ADV_TRAINED, "hgt": ADV_TRAINED, "chronos2": ADV_TRAINED, "timesfm": ADV_TRAINED,
+            # 2026-11-23: LoRA-adapted encoders (head trained adversarially over the fixed adapted encoder) and the
+            # zero-shot forecast-surprise scores (nothing to train, so squeezing only)
+            "chronos2_lora": ADV_TRAINED, "timesfm_lora": ADV_TRAINED,
+            "chronos2_zs": ["none", "squeeze"], "timesfm_zs": ["none", "squeeze"]}
+LORA_FAMS = {"chronos2_lora", "timesfm_lora"}
 FM_N = 240                                       # frauds of the sample the foundation models are attacked on (grid)
 
 
@@ -211,6 +219,14 @@ def train_defended_context(dataset, fam, defense, a, meta, cons):
     if defense in ("pgd_at", "trades"):
         params = json.loads((RUNS / dataset / fam / "best_params.json").read_text())["params"]
         Xtr, ytr, ctr = a["X_train"][itr], a["y_train"][itr], keep["train"][itr]
+        if fam in LORA_FAMS:
+            # the adapted encoder of the seed-0 LoRA model stays as trained; a new head is trained adversarially over its
+            # clean embedding, as the frozen families' defense trains a head over the frozen encoder's
+            from fraudadv.models.foundation import FoundationModel
+
+            m = load_model(dataset, fam, 0)
+            return FoundationModel.fit(m, Xtr, ytr, Xva, yva, wva, dict(params, adv=adversarial_training_options(defense, cons)),
+                                       ctr, cva, seed=0)
         return make(fam, dataset, meta).fit(Xtr, ytr, Xva, yva, wva, dict(params, adv=adversarial_training_options(defense, cons)),
                                             ctr, cva, seed=0)
     raise ValueError(defense)
@@ -328,7 +344,7 @@ if __name__ == "__main__":
     ap.add_argument("--eps", default="", help="comma-separated L-inf budgets (default: the grid's EPS)")
     ap.add_argument("--tag", default="")
     args = ap.parse_args()
-    if {"chronos2", "timesfm"} & set(args.families.split(",")):
+    if any(f.split("_")[0] in ("chronos2", "timesfm") for f in args.families.split(",")):
         import chronos  # noqa: F401  before TensorFlow (ivis): the reverse order aborts on an LLVM option clash
     run(args.dataset, args.families.split(","), args.tag, set(args.defenses.split(",")) - {""},
         [float(e) for e in args.eps.split(",")] if args.eps else None)

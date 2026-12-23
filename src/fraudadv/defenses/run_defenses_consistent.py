@@ -1,4 +1,4 @@
-"""The study's defenses attacked by the consistent attacker (Table S-XX, the consistent-attacker appendix).
+"""The study's defenses attacked by the consistent attacker (Table S-XXVII, the consistent-attacker appendix S-IX).
 
 Each defended model is rebuilt with the study's own training call (fraudadv.defenses.run_defenses.train_defended:
 same recipe, hyperparameters, seed 0 and threat model as the constrained defense results), because the defended
@@ -10,13 +10,13 @@ At the end the clean metrics of every rebuilt model are printed next to the stor
 (runs/<d>/defenses/results*.csv), as a check that the rebuild is the same model.
 
   python -m fraudadv.defenses.run_defenses_consistent <dataset> [--families ...] [--defenses a,b] [--eps 0.25] [--tag _x]
-                                                      [--both]
+                                                      [--both | --other]
 
 --both (run_both) is how the defenses added later ran (graph and foundation models, ivis's adversarial augmentation):
 each defended model is trained once and attacked by both the study's attacker and the consistent one.
 
 Output: runs_consistent/<dataset>/defenses/results_consistent<tag>.csv, resumable per (family, defense).
-Budget: eps 0.25 only by default, the budget of Table VII.
+Budget: eps 0.25 only by default, the budget of Table VI.
 """
 from __future__ import annotations
 
@@ -116,6 +116,31 @@ def run_both(dataset, families, tag="", only=None, eps=(0.25,)):
                 print("FAILED", dataset, fam, defense, repr(e), flush=True)
 
 
+def run_other(dataset, families, tag="", only=None, eps=(0.25,)):
+    """Each defended model, trained exactly as in run_both (the study's defense threat model), attacked by the OTHER
+    of the study's two attackers: unconstrained where the defense threat model is constrained, constrained on ULB
+    (2026-11-23, for the meta-learner paper's U/C/K defense table). Appends to
+    runs/<d>/defenses/results_other<tag>.csv; resumable per (family, defense)."""
+    a, meta = load(dataset)
+    mode = D.DEFENSE_MODE.get(dataset, "constrained")
+    other = "unconstrained" if mode == "constrained" else "constrained"
+    cons_train = Constraints(meta, a["X_train"], mode)
+    cons_o = Constraints(meta, a["X_train"], other)
+    res = RUNS / dataset / "defenses" / f"results_other{tag}.csv"
+    res.parent.mkdir(parents=True, exist_ok=True)
+    rows = _rows(res)
+    for fam in families:
+        for defense in D.DEFENSES.get(fam, []):
+            if (only and defense not in only) or (fam, defense) in {(r["model"], r["defense"]) for r in rows}:
+                continue
+            try:
+                m = D.train_defended(dataset, fam, defense, a, meta, cons_train)
+                rows += D.evaluate(dataset, fam, defense, m, a, cons_o, mode=other, eps=list(eps))
+                pd.DataFrame(rows).to_csv(res, index=False)
+            except Exception as e:                                  # one failed defense must not stop the rest
+                print("FAILED", dataset, fam, defense, repr(e), flush=True)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("dataset")
@@ -125,8 +150,10 @@ if __name__ == "__main__":
     ap.add_argument("--tag", default="")
     ap.add_argument("--both", action="store_true",
                     help="train once, attack with the study's threat model and the consistent one (run_both)")
+    ap.add_argument("--other", action="store_true",
+                    help="train as the study does, attack with the other attacker (U, or C on ULB): run_other")
     args = ap.parse_args()
-    if {"chronos2", "timesfm"} & set(args.families.split(",")):
+    if any(f.split("_")[0] in ("chronos2", "timesfm") for f in args.families.split(",")):
         import chronos  # noqa: F401  before TensorFlow (ivis): the reverse order aborts on an LLVM option clash
-    (run_both if args.both else run)(args.dataset, args.families.split(","), args.tag, set(args.defenses.split(",")) - {""},
+    (run_other if args.other else run_both if args.both else run)(args.dataset, args.families.split(","), args.tag, set(args.defenses.split(",")) - {""},
                                      [float(e) for e in args.eps.split(",")])

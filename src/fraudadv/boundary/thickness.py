@@ -17,7 +17,7 @@ Inputs: paired arrays X_r, X_s (one pair per row) and the model's score function
 Distances are in standardized feature units, optionally divided per feature by `scale`.
 
 Used by attacks/run_attacks.py (grid thickness, runs/<d>/attacks/thickness*.csv) and boundary/run_thickness.py
-(class-pair thickness); these feed Table S-XXIV, Figure S5 and Section VI-G (RQ3).
+(class-pair thickness); these feed Table S-XXXI, Figure S5 and Section VI-G (RQ3).
 """
 from __future__ import annotations
 

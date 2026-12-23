@@ -20,7 +20,7 @@ standardized feature units.
 Inputs: runs/<d>/attacks/adv_unconstrained_<family>.npz (the fraud sample S and its clean rows X0),
         runs/<d>/attacks/tau.json (each model's 1%-FPR threshold), the models and the processed test set.
 Output: runs/<d>/attacks/thickness_pairs.csv, one row per model and threat setting (resumable: rows already in the
-        file are kept and skipped). Feeds Table S-XXIV (make_report.thickness_analysis, reports/table4_thickness_corr.csv).
+        file are kept and skipped). Feeds Table S-XXXI (make_report.thickness_analysis, reports/table4_thickness_corr.csv).
 
 usage: python -m fraudadv.boundary.run_thickness <dataset> fam1,fam2,...
 """

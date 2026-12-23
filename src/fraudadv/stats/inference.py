@@ -9,11 +9,11 @@ Functions and where the paper uses them (all called from report/make_report.py: 
   wilson_ci          95% Wilson interval of an attack success rate (ASR = evaded / detected frauds).
                      reports/table6_worstcase_ci.csv; also the intervals of other make_report tables.
   friedman_nemenyi   Friedman test over models, with mean ranks and the Nemenyi critical difference.
-                     reports/table6_friedman.csv -> Table S-XXXIX, Section VI-L.
+                     reports/table6_friedman.csv -> Table S-LVII, Section VI-L.
   pairwise_mcnemar   exact McNemar test for every pair of models on the frauds both detect, Holm-adjusted.
                      reports/table6_mcnemar.csv -> Section VI-F and VI-L.
   mixed_model        Bayesian binomial mixed model of per-fraud evasion.
-                     reports/table6_mixed_model*.csv -> Table S-XXXVIII, Section VI-L.
+                     reports/table6_mixed_model*.csv -> Table S-LVI, Section VI-L.
   mcnemar, holm      the exact McNemar p-value and the Holm correction used by pairwise_mcnemar.
 
 The per-example arrays that pairwise_mcnemar reads are the grid's per_example*.npz entries, keyed

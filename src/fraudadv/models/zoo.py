@@ -20,9 +20,9 @@ Inputs and outputs
 
 Results that use it
     Every result on the tabular families: the models and their tuned hyperparameters (Table S-II), clean
-    performance (Table S-IV), the attack grid and survey (Table III, Table IV, Table S-XI, Tables S-V to S-X),
-    transfer (Figure 1), certification (Table S-XXII), and the adversarially trained defenses
-    (Table VII, via `adversarial_loss`; `bound_net` applies it to the graph and foundation models too).
+    performance (Table S-IV), the attack grid and survey (Table III, Table IV, Table S-XVIII, Tables S-VI to S-XVII),
+    transfer (Figure 1), certification (Table S-XXIX), and the adversarially trained defenses
+    (Table VI, via `adversarial_loss`; `bound_net` applies it to the graph and foundation models too).
 
 Threads: FRAUDADV_THREADS (default 4) sets the number of CPU threads every family trains and predicts with.
 """
@@ -132,7 +132,7 @@ class TorchModel(Base):
     Training: AdamW on class-weighted binary cross-entropy (params["pos_weight"]), mini-batches in a random
     order drawn from the seed, one validation AUPRC per epoch, and the weights of the best epoch kept. Training
     stops after params["patience"] epochs without a gain of more than 1e-4. With params["adv"] set, each batch
-    uses the adversarial-training loss of `adversarial_loss` instead (the defenses of Table VII).
+    uses the adversarial-training loss of `adversarial_loss` instead (the defenses of Table VI).
 
     Subclasses only say how to build the network (`_build`)."""
 
@@ -233,7 +233,7 @@ class TorchModel(Base):
 
 
 def adversarial_loss(net, x, y, pos_w, adv):
-    """Adversarial-training loss of one batch, in the attacker's threat model (defenses of Table VII).
+    """Adversarial-training loss of one batch, in the attacker's threat model (defenses of Table VI).
 
     adv = {"method": "pgd" | "trades", "eps", "steps", "mutable": feature ids, "lower", "upper",
            "frauds_only": bool, "beta": TRADES weight}

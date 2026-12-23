@@ -23,7 +23,7 @@ Inputs: data/processed/<dataset>/ and the models in runs/<dataset>/<family>/.
 Output: runs/<dataset>/attacks/certify_<family>.csv (continuous) or certify_<family>_<mode>.csv, one row per fraud.
 A family whose file already exists is skipped.
 
-Results: Table S-XXII (constrained and unconstrained), Table S-XXIII (continuous), through
+Results: Table S-XXIX (constrained and unconstrained), Table S-XXX (continuous), through
 make_report.certify_table (reports/table8_aats_vs_milp.csv).
 
 usage: python -m fraudadv.attacks.certify <dataset> [--n 100] [--time-limit 60] [--families xgboost,catboost]

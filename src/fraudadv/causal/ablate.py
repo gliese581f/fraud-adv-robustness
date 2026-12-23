@@ -39,8 +39,8 @@ Outputs (runs/<dataset>/causal/)
   clean_<variant>_seed<s>.json                          clean metrics, distillation fidelity, training time
   out_<variant>_seed<s>_<mode>.npz                      per-fraud attack outcomes (resumable: existing files skipped)
 
-Used by: causal/analyze.py and causal/report.py for Table VI, Tables S-XXXIV to S-XXXVI
-(Table S-XXXIV, Table S-XXXV, Table S-XXXVI), Figures S13 and S14 (Figure S13,
+Used by: causal/analyze.py and causal/report.py for Table V, Tables S-LII to S-LIV
+(Table S-LII, Table S-LIII, Table S-LIV), Figures S13 and S14 (Figure S13,
 Figure S14) and Section VI-I; report/attack_views.py reads the base outputs (out_{xgb,mlp}_seed0_<mode>.npz)
 for Figure 2 and Figures S15 to S18.
 

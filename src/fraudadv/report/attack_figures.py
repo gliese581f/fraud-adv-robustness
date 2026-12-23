@@ -12,7 +12,7 @@ numbers to reports/attack_views/*.csv.
   fig_attack_map       Figure S17: UMAP of legit transactions, frauds and white-box adversarial examples (supplement)
   fig_attack_profile   Figure S18: mean absolute change per feature, per attack and model (supplement)
   fig_attack_distance  Figure S16: distance-to-boundary distributions per dataset (supplement)
-  attack_views/attack_examples*.csv  Table S-XXXVII: before / after transactions in raw units
+  attack_views/attack_examples*.csv  Table S-LV: before / after transactions in raw units
   attack_views/attack_view_numbers.csv   the per-dataset numbers quoted with Figure 2
 """
 from __future__ import annotations
@@ -422,7 +422,7 @@ def knn_summary():
 
 
 def tab_examples(md="constrained", max_feats=6):
-    """Table S-XXXVII, reports/attack_views/attack_examples.csv and attack_examples_scores.csv: one detected fraud per
+    """Table S-LV, reports/attack_views/attack_examples.csv and attack_examples_scores.csv: one detected fraud per
     dataset (the slice fraud) before and after the white-box attack on XGBoost (AATS) and on the MLP (APGD), in raw
     units: the features the attacks change (at most six, largest change first; NaN: that model was not evaded within
     the budget), and each model's score as a percentile among legit test transactions before and after (the

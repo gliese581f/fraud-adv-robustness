@@ -20,7 +20,7 @@ Graph models get the repaired rows as the injected nodes, each with the relation
 usage: python -m fraudadv.attacks.history_consistent <dataset> fam1,fam2,... [--tag _x]
 writes runs_consistent/<dataset>/attacks/history_consistent<tag>.csv and history_per_example_consistent<tag>.npz
 (as fraudadv.attacks.history, plus per row: frauds with a repaired warm-up row and frauds no template makes possible)
-Results: Table S-XIX and the consistent history numbers of the consistent-attacker appendix.
+Results: Table S-XXVI and the consistent history numbers of the consistent-attacker appendix.
 """
 from __future__ import annotations
 
